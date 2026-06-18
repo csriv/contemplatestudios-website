@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contemplate Studios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #080808;
+      --dark: #111111;
+      --card: #141414;
+      --border: rgba(255,255,255,0.07);
+      --gold: #c9a84c;
+      --gold-light: #e2c47a;
+      --white: #f0ede8;
+      --muted: rgba(240,237,232,0.45);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 3rem;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+      transition: background 0.3s;
+    }
+    nav.scrolled { background: rgba(8,8,8,0.97); border-bottom: 1px solid var(--border); }
+
+    .nav-logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.06) 0%, transparent 70%),
+                  linear-gradient(to bottom, #0a0a0a 0%, var(--black) 100%);
+    }
+
+    .hero-line {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 1px;
+      height: 0;
+      background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+      animation: heroLine 1.5s ease forwards 0.3s;
+    }
+    @keyframes heroLine { to { height: 180px; } }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-logo-wrap {
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.6s;
+    }
+    .hero-logo-wrap img {
+      width: min(480px, 72vw);
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .hero-sub {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      color: rgba(240,237,232,0.65);
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1.0s;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 0.85rem 2rem;
+      transition: border-color 0.2s, background 0.2s;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1.3s;
+    }
+    .hero-cta:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+    .hero-cta svg { transition: transform 0.2s; }
+    .hero-cta:hover svg { transform: translateX(4px); }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1.6s;
+    }
+    .hero-scroll span {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.1); }
+    }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 7rem 0; }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 3rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 200;
+      line-height: 1;
+      letter-spacing: 0.05em;
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-left: auto;
+    }
+
+    /* ── FILMS GRID ── */
+    .films-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .film-card {
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.3s;
+    }
+    .film-card:hover { border-color: rgba(201,168,76,0.3); }
+
+    /* Featured (large) cards */
+    .film-card.large { grid-column: span 7; }
+    .film-card.medium { grid-column: span 5; }
+    .film-card.small { grid-column: span 4; }
+
+    .film-thumb {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+    }
+    .film-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease, filter 0.4s ease;
+      filter: brightness(0.75) saturate(0.9);
+      display: block;
+    }
+    .film-card:hover .film-thumb img {
+      transform: scale(1.04);
+      filter: brightness(0.6) saturate(0.8);
+    }
+
+    .film-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, transparent 60%);
+      display: flex;
+      align-items: flex-end;
+      padding: 1.5rem;
+      transition: background 0.3s;
+    }
+    .film-card:hover .film-overlay {
+      background: linear-gradient(to top, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.3) 100%);
+    }
+
+    .play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s, background 0.2s;
+      backdrop-filter: blur(4px);
+    }
+    .film-card:hover .play-btn {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .play-btn:hover { background: rgba(201,168,76,0.3); }
+
+    .film-info {
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+    .film-genre {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+    .film-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.5rem;
+    }
+    .film-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin-bottom: 0.75rem;
+    }
+    .film-logline {
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: rgba(240,237,232,0.55);
+      font-weight: 300;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+    .film-awards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.85rem;
+    }
+    .award-tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.65rem;
+      border-radius: 2px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .award-tag.winner {
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.5);
+      color: var(--gold-light);
+    }
+    .award-tag.selected {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(240,237,232,0.7);
+    }
+    .award-tag.finalist {
+      background: rgba(180,140,255,0.08);
+      border: 1px solid rgba(180,140,255,0.3);
+      color: rgba(200,175,255,0.8);
+    }
+
+    .film-card.large .film-title { font-size: 1.6rem; font-weight: 300; }
+
+    /* ── SHOWREEL ── */
+    .showreel-section {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .showreel-wrap {
+      position: relative;
+      cursor: pointer;
+    }
+    .showreel-thumb {
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      position: relative;
+    }
+    .showreel-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.5) saturate(0.7);
+      transition: filter 0.4s;
+    }
+    .showreel-wrap:hover .showreel-thumb img { filter: brightness(0.4) saturate(0.6); }
+    .showreel-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+    .showreel-play {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.6);
+      background: rgba(201,168,76,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+      backdrop-filter: blur(4px);
+    }
+    .showreel-wrap:hover .showreel-play {
+      background: rgba(201,168,76,0.25);
+      transform: scale(1.05);
+    }
+    .showreel-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* ── MODAL ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+    .modal-inner {
+      position: relative;
+      width: min(90vw, 1100px);
+    }
+    .modal-close {
+      position: absolute;
+      top: -3rem;
+      right: 0;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--white); }
+
+    .modal-video {
+      aspect-ratio: 16/9;
+      width: 100%;
+    }
+    .modal-video iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+    .about-text p {
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: rgba(240,237,232,0.7);
+      margin-bottom: 1.5rem;
+    }
+    .about-text p:last-child { margin-bottom: 0; }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .stat {
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+    .stat-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3rem;
+      font-weight: 200;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── SCREENINGS ── */
+    .screenings-section {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .screenings-intro {
+      display: flex;
+      align-items: center;
+      gap: 4rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .screenings-stats {
+      display: flex;
+      gap: 3rem;
+      flex-shrink: 0;
+    }
+
+    .screening-stat-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 200;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .screening-stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .screenings-venue {
+      border-left: 1px solid var(--border);
+      padding-left: 3rem;
+    }
+
+    .venue-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .venue-films {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      line-height: 1.8;
+    }
+
+    .screening-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 0.75rem;
+    }
+
+    .gallery-large {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .gallery-small-grid {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .gallery-wide {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .screening-gallery img,
+    .gallery-small-grid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.85) saturate(0.9);
+      transition: filter 0.3s, transform 0.4s;
+    }
+
+    .gallery-large { overflow: hidden; aspect-ratio: 4/3; }
+    .gallery-small-grid img { aspect-ratio: 4/3; }
+    .gallery-wide { overflow: hidden; max-height: 320px; }
+    .gallery-wide img { height: 320px; object-fit: cover; filter: brightness(0.8) saturate(0.85); }
+
+    .screening-gallery img:hover,
+    .gallery-small-grid img:hover {
+      filter: brightness(1) saturate(1);
+      transform: scale(1.02);
+    }
+
+    @media (max-width: 900px) {
+      .screenings-intro { flex-direction: column; gap: 2rem; }
+      .screenings-venue { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 1.5rem; }
+      .screening-gallery { grid-template-columns: 1fr; }
+      .gallery-large, .gallery-small-grid, .gallery-wide { grid-column: 1; grid-row: auto; }
+      .gallery-small-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── CONTACT ── */
+    .contact-section {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .contact-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 200;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.5rem;
+    }
+    .contact-title em { font-style: normal; color: var(--gold-light); font-weight: 300; }
+    .contact-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 3rem;
+    }
+    .contact-person {
+      display: inline-flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .contact-portrait {
+      flex-shrink: 0;
+      width: 100px;
+      height: 140px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(201,168,76,0.4);
+    }
+    .contact-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+    .contact-person-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .contact-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.3rem;
+    }
+    .contact-role {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .contact-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 0.85rem 2rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .contact-link:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+    .contact-link.primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--black);
+    }
+    .contact-link.primary:hover { background: var(--gold-light); border-color: var(--gold-light); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+    }
+    footer p {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.25rem 1.5rem; }
+      .nav-links { display: none; }
+      .container { padding: 0 1.5rem; }
+      .films-grid { grid-template-columns: 1fr; gap: 1rem; }
+      .film-card.large,
+      .film-card.medium,
+      .film-card.small { grid-column: span 1; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">Contemplate <span>Studios</span></a>
+    <ul class="nav-links">
+      <li><a href="#films">Films</a></li>
+      <li><a href="#showreel">Showreel</a></li>
+      <li><a href="#screenings">Screenings</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-line"></div>
+    <div class="hero-content">
+      <div class="hero-logo-wrap">
+        <img src="7261f287-e057-4118-81b5-22b0584f94f7.png" alt="Contemplate Studios" />
+      </div>
+      <p class="hero-sub">Crafting Experiences that transcend screens.</p>
+      <a href="#films" class="hero-cta">
+        View Films
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- SHOWREEL -->
+  <section id="showreel" class="showreel-section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Highlights</span>
+        <h2 class="section-title">Showreel</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="showreel-wrap fade-in" data-video="Mz5oJTY_IJI">
+        <div class="showreel-thumb">
+          <img src="https://img.youtube.com/vi/Mz5oJTY_IJI/maxresdefault.jpg" alt="Showreel" />
+        </div>
+        <div class="showreel-overlay">
+          <div class="showreel-play">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M10 7l14 7-14 7V7z" fill="currentColor"/>
+            </svg>
+          </div>
+          <p class="showreel-label">Watch the Showreel</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILMS -->
+  <section id="films">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Portfolio</span>
+        <h2 class="section-title">Films</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="films-grid">
+
+        <!-- Row 1 -->
+        <div class="film-card large fade-in" data-video="Xajw4asn4XE">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/Xajw4asn4XE/maxresdefault.jpg" alt="CHASING GHOSTS" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Sci-Fi &middot; Horror</p>
+            <h3 class="film-title">Chasing Ghosts</h3>
+            <p class="film-meta">2025</p>
+            <p class="film-logline">In a world where Hell's tormented souls fuel civilization, a group of students experiences the dangers of dealing with the damned when their university assignment falls off the rails.</p>
+          </div>
+        </div>
+
+        <div class="film-card medium fade-in" data-video="x7zR-7WKoD8">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/x7zR-7WKoD8/maxresdefault.jpg" alt="SPIRIT" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Action &middot; Thriller</p>
+            <h3 class="film-title">Spirit</h3>
+            <p class="film-meta">2025 &nbsp;&middot;&nbsp; 32 min &nbsp;&middot;&nbsp; 4K &nbsp;&middot;&nbsp; 10K views</p>
+            <p class="film-logline">When a conman is held hostage by a gangster's mercenaries over a stolen fortune, a desperate stranger searching for his missing girlfriend knocks on the door—igniting a deadly standoff where survival hinges on lies, trust, and desperation.</p>
+          </div>
+        </div>
+
+        <div class="film-card medium fade-in" data-video="MMMIgjdxKg0">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/MMMIgjdxKg0/maxresdefault.jpg" alt="DEPARTMENT" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Action &middot; Thriller</p>
+            <h3 class="film-title">Department</h3>
+            <p class="film-meta">2024 &nbsp;&middot;&nbsp; 22 min &nbsp;&middot;&nbsp; 4K &nbsp;&middot;&nbsp; 109K views</p>
+            <p class="film-logline">The interrogation of an anti-kidnapping specialist who breached his department's protocols during a kidnapping rescue operation.</p>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="film-card large fade-in" data-video="OoQmaXmoofQ">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/OoQmaXmoofQ/maxresdefault.jpg" alt="TAXI FOR TWO" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Thriller</p>
+            <h3 class="film-title">Taxi for Two</h3>
+            <p class="film-meta">2023 &nbsp;&middot;&nbsp; 11 min &nbsp;&middot;&nbsp; 4K</p>
+            <p class="film-logline">Upon a high-stakes interaction with a suspicious taxi driver, a schizophrenic Europol officer must distinguish between a real and imaginary threat to save his life.</p>
+            <div class="film-awards">
+              <span class="award-tag winner">🏆 Award Winner &mdash; Aasha IFF</span>
+              <span class="award-tag selected">★ Selected &mdash; LA Short Film Award</span>
+              <span class="award-tag selected">★ Selected &mdash; Goa Short Film Festival</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="film-card small fade-in" data-video="0d3guswnOYw">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/0d3guswnOYw/maxresdefault.jpg" alt="QUESTION 4" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Drama</p>
+            <h3 class="film-title">Question 4</h3>
+            <p class="film-meta">2023 &nbsp;&middot;&nbsp; 10 min &nbsp;&middot;&nbsp; 4K</p>
+            <p class="film-logline">A desperate university student challenges her obstinate professor to 'court' over a disagreement that could make or break her academic journey.</p>
+            <div class="film-awards">
+              <span class="award-tag selected">★ Selected &mdash; Pune Short Film Festival</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="film-card small fade-in" data-video="sWAJLyVjQe4">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/sWAJLyVjQe4/maxresdefault.jpg" alt="ADMONITION" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Action &middot; Thriller</p>
+            <h3 class="film-title">Admonition</h3>
+            <p class="film-meta">2022 &nbsp;&middot;&nbsp; 19 min &nbsp;&middot;&nbsp; Zero Budget</p>
+            <p class="film-logline">Two young undercover officers tasked with protecting a mysterious drive are set on a race against time and enemies as the stakes rise and secrets are uncovered.</p>
+            <div class="film-awards">
+              <span class="award-tag finalist">◈ Quarter-Finalist &mdash; Serbest International FF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="film-card small fade-in" data-video="j33n_BcNM5E">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/j33n_BcNM5E/maxresdefault.jpg" alt="VANILLA" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Drama &middot; Thriller</p>
+            <h3 class="film-title">Vanilla</h3>
+            <p class="film-meta">2022</p>
+          </div>
+        </div>
+
+        <div class="film-card large fade-in" data-video="0D44PC9X6-c">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/0D44PC9X6-c/maxresdefault.jpg" alt="TROJAN" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Thriller</p>
+            <h3 class="film-title">Trojan</h3>
+            <p class="film-meta">2021 &nbsp;&middot;&nbsp; Our debut film</p>
+          </div>
+        </div>
+
+        <!-- Latest: Work From Home -->
+        <div class="film-card medium fade-in" data-video="gWw2oUfJn1o">
+          <div class="film-thumb">
+            <img src="https://img.youtube.com/vi/gWw2oUfJn1o/maxresdefault.jpg" alt="Work From Home" loading="lazy" />
+            <div class="film-overlay"></div>
+            <div class="play-btn">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M6 4l9 5-9 5V4z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="film-info">
+            <p class="film-genre">Comedy</p>
+            <h3 class="film-title">Work From Home</h3>
+            <p class="film-meta">2026 &nbsp;&middot;&nbsp; 1:37 &nbsp;&middot;&nbsp; Latest</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENINGS -->
+  <section id="screenings" class="screenings-section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">Live Events</span>
+        <h2 class="section-title">On The Big Screen</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="screenings-intro fade-in">
+        <div class="screenings-stats">
+          <div class="screening-stat">
+            <div class="screening-stat-num">6</div>
+            <div class="screening-stat-label">Public Premieres</div>
+          </div>
+          <div class="screening-stat">
+            <div class="screening-stat-num">850+</div>
+            <div class="screening-stat-label">Tickets Sold</div>
+          </div>
+          <div class="screening-stat">
+            <div class="screening-stat-num">1</div>
+            <div class="screening-stat-label">Venue</div>
+          </div>
+        </div>
+        <div class="screenings-venue">
+          <p class="venue-name">Cinema Zed Leuven</p>
+          <p class="venue-films">Admonition &nbsp;&middot;&nbsp; Taxi For Two &nbsp;&middot;&nbsp; Department &nbsp;&middot;&nbsp; Spirit &nbsp;&middot;&nbsp; Two Rupee Cycle &nbsp;&middot;&nbsp; Kaleidoscope &nbsp;&middot;&nbsp; Chasing Ghosts</p>
+        </div>
+      </div>
+
+      <div class="screening-gallery fade-in">
+        <div class="gallery-large">
+          <img src="screening-images/image23.jpg" alt="Cast and crew with audience at Cinema Zed" loading="lazy" />
+        </div>
+        <div class="gallery-small-grid">
+          <img src="screening-images/image19.jpg" alt="Full house at Cinema Zed" loading="lazy" />
+          <img src="screening-images/image20.jpg" alt="Audience at Cinema Zed" loading="lazy" />
+          <img src="screening-images/image22.jpeg" alt="Audience at Cinema Zed" loading="lazy" />
+          <img src="screening-images/image24.jpg" alt="Filmmakers with audience" loading="lazy" />
+        </div>
+        <div class="gallery-wide">
+          <img src="screening-images/image21.jpg" alt="Q&amp;A session with audience" loading="lazy" />
+        </div>
+        <div class="gallery-wide">
+          <img src="screening-images/image_extra.jpg" alt="Full house at Cinema Zed Leuven" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">The Studio</span>
+        <h2 class="section-title">About</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="about-grid">
+        <div class="about-text fade-in">
+          <p>Headed by <em>Chaitanya Srivastava</em>, Contemplate Studios is an independent film production company dedicated to crafting experiences that transcend screens. We craft short films that explore different forms &amp; styles of storytelling to ultimately deliver an entertaining and engaging cinematic experience for audiences across the world.</p>
+          <p>We strive to improve our craft, every time we embark on a new project. If you share our vision for cinema, don't hesitate to reach out.</p>
+        </div>
+        <div class="about-stats fade-in">
+          <div class="stat">
+            <div class="stat-num">8</div>
+            <div class="stat-label">Short Films</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">120K+</div>
+            <div class="stat-label">Total Views</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">5</div>
+            <div class="stat-label">Years Active</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">4K</div>
+            <div class="stat-label">Production Quality</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact-section">
+    <div class="container">
+      <div class="fade-in">
+        <h2 class="contact-title">Let's Make<br><em>Something</em></h2>
+        <p class="contact-sub">Collaborations, commissions, and conversations welcome.</p>
+        <div class="contact-person fade-in">
+          <div class="contact-portrait">
+            <img src="chaitanya.jpg" alt="Chaitanya Srivastava" />
+          </div>
+          <div class="contact-person-info">
+            <p class="contact-name">Chaitanya Srivastava</p>
+            <p class="contact-role">Head &mdash; Contemplate Studios</p>
+          </div>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:chaitanya.s.2004@gmail.com" class="contact-link primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="3.5" width="13" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M1.5 4.5l6.5 5 6.5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            chaitanya.s.2004@gmail.com
+          </a>
+          <a href="https://www.youtube.com/@contemplatestudios5950" target="_blank" rel="noopener" class="contact-link">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M14.5 4.5S14.3 3.2 13.7 2.6c-.7-.7-1.5-.7-1.9-.8C9.8 1.7 8 1.7 8 1.7s-1.8 0-3.8.1c-.4.1-1.2.1-1.9.8-.6.6-.8 1.9-.8 1.9S1.3 6 1.3 7.5v1.4c0 1.5.2 2.9.2 2.9s.2 1.3.8 1.9c.7.7 1.6.7 2 .8C5.7 14.6 8 14.6 8 14.6s1.8 0 3.8-.2c.4-.1 1.2-.1 1.9-.8.6-.6.8-1.9.8-1.9s.2-1.4.2-2.9V7.5c0-1.5-.2-3-.2-3z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M6.5 10.5l4-2.5-4-2.5v5z" fill="currentColor"/>
+            </svg>
+            YouTube Channel
+          </a>
+          <a href="https://www.linkedin.com/in/chaitanya-srivastava-81b162248/" target="_blank" rel="noopener" class="contact-link">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M4.5 6.5v5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              <circle cx="4.5" cy="4.5" r="0.75" fill="currentColor"/>
+              <path d="M7.5 11.5V9a1.5 1.5 0 013 0v2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M7.5 6.5v5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2026 Contemplate Studios. All rights reserved.</p>
+    <p>Crafting experiences that transcend screens.</p>
+  </footer>
+
+  <!-- VIDEO MODAL -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal-inner">
+      <button class="modal-close" id="modalClose">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Close
+      </button>
+      <div class="modal-video" id="modalVideo"></div>
+    </div>
+  </div>
+
+  <script>
+    // Nav scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Intersection observer for fade-in animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Modal logic
+    const modal = document.getElementById('modal');
+    const modalVideo = document.getElementById('modalVideo');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal(videoId) {
+      modalVideo.innerHTML = `<iframe
+        src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0"
+        allow="autoplay; encrypted-media"
+        allowfullscreen
+      ></iframe>`;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modalVideo.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('[data-video]').forEach(el => {
+      el.addEventListener('click', () => openModal(el.dataset.video));
+    });
+
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
